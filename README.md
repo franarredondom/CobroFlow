@@ -4,7 +4,11 @@
 
 CobroFlow es un proyecto de portafolio inspirado en el trabajo de administración de una distribuidora chilena. Permite centralizar facturas emitidas en un sistema externo, registrar pagos parciales, controlar vencimientos y priorizar cobranzas con una bitácora de eventos.
 
-**Estado: V2 de desarrollo.** La V1 llegó a iniciar en Windows. Esta actualización agrega una migración no destructiva; la ejecución y las pruebas de V2 están pendientes de verificación local. No es software certificado ni una integración bancaria o tributaria.
+**Estado: V2 con demo pública.** El pipeline de GitHub Actions pasó 47 pruebas sin fallos y validó el arranque en producción. La demo en Render fue verificada el 28 de diciembre de 2026. La actualización V2 conserva las instalaciones locales mediante migraciones no destructivas. No es software certificado ni una integración bancaria o tributaria.
+
+[**Explorar la demo pública**](https://cobroflow-demo-hpbk.onrender.com/) · [Pruebas automatizadas](https://github.com/franarredondom/CobroFlow/actions/runs/52397186313)
+
+La demo utiliza datos ficticios y un rol de consulta, sin acceso a las operaciones de escritura. El plan gratuito puede tardar en despertar; su base de datos actual vence el 27 de enero de 2027.
 
 ## Actualizar una instalación existente en Windows
 
@@ -84,7 +88,7 @@ El MVP no emite DTE ni notas de crédito ante el SII; anular significa anular un
 
 ## Demo en Render
 
-El repositorio incorpora un Blueprint de Render que prepara una demo pública de consulta y una base PostgreSQL separada. Consulta [la guía de despliegue](docs/deploy-render.md). No publiques el entorno de desarrollo con su usuario administrador.
+El repositorio incorpora un Blueprint de Render que configura la [demo pública de consulta](https://cobroflow-demo-hpbk.onrender.com/) y una base PostgreSQL separada. Consulta [la guía de despliegue](docs/deploy-render.md). No publiques el entorno de desarrollo con su usuario administrador.
 
 ## Documentación
 

@@ -6,7 +6,7 @@
   <section class="metric"><p>Saldo pendiente total</p><strong><%= money(@report.outstanding) %></strong><small>Facturas activas sin liquidar</small></section>
   <section class="metric danger"><p>Cartera vencida</p><strong><%= money(@report.overdue_total) %></strong><small><%= @report.overdue.length %> facturas vencidas</small></section>
   <section class="metric"><p>Por vencer en 7 días</p><strong><%= money(@report.due_soon.sum(&:balance_clp)) %></strong><small><%= @report.due_soon.length %> facturas próximas</small></section>
-  <section class="metric success"><p>Pagos registrados</p><strong><%= money(@report.collected) %></strong><small>Histórico de facturas activas</small></section>
+  <section class="metric success"><p>Pagos efectivos</p><strong><%= money(@report.collected) %></strong><small>Histórico neto de reversas</small></section>
 </div>
 <div class="dashboard-grid">
   <section class="panel">
@@ -22,6 +22,16 @@
     <div class="panel-heading"><div><h2>Próximos vencimientos</h2><p>Del <%= date_cl(Date.current) %> al <%= date_cl(Date.current + 7) %></p></div></div>
     <% @upcoming.each do |invoice| %><div class="upcoming-row"><div><%= link_to invoice.number, invoice %><small><%= invoice.client.name %></small></div><div class="right"><strong><%= money(invoice.balance_clp) %></strong><small><%= date_cl(invoice.due_on) %></small></div></div><% end %>
     <% if @upcoming.empty? %><p class="empty">No hay facturas próximas a vencer.</p><% end %>
+  </section>
+</div>
+<div class="dashboard-grid">
+  <section class="panel"><div class="panel-heading"><div><h2>Compromisos de pago vigentes</h2><p>Última gestión registrada por factura pendiente</p></div></div>
+    <% @promises.each do |contact| %><div class="upcoming-row"><div><%= link_to contact.invoice.number, contact.invoice %><small><%= contact.invoice.client.name %></small></div><div class="right"><strong><%= money(contact.promise_clp) %></strong><small class="<%= 'text-danger' if contact.promise_on < Date.current %>"><%= date_cl(contact.promise_on) %></small></div></div><% end %>
+    <% if @promises.empty? %><p class="empty">No hay compromisos registrados en la cartera pendiente.</p><% end %>
+  </section>
+  <section class="panel bank-summary"><div class="panel-heading"><div><h2>Conciliación bancaria</h2><p>Abonos aún sin vincular a una factura</p></div></div>
+    <strong class="bank-amount"><%= money(@unmatched_total) %></strong><p class="muted"><%= @unmatched_count %> abonos por revisar</p>
+    <%= link_to "Revisar conciliación", bank_movements_path(status: "pending"), class: "button secondary" %>
   </section>
 </div>
 <section class="panel table-panel">

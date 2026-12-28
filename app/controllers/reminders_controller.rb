@@ -1,7 +1,7 @@
 class RemindersController < ApplicationController
   before_action :require_write, only: :generate
   def index
-    @reminders = current_company.reminders.includes(invoice: [:client, :payments]).order(scheduled_on: :desc)
+    @reminders = current_company.reminders.includes(invoice: [:client, { payments: :reversal }]).order(scheduled_on: :desc)
   end
   def generate
     GenerateRemindersJob.perform_now(current_company.id, current_user.id)

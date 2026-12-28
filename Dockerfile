@@ -1,4 +1,4 @@
-FROM ruby:3.3.8-slim
+FROM ruby:3.3-slim
 RUN apt-get update -qq && apt-get install -y --no-install-recommends build-essential libpq-dev libpq5 curl git && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY Gemfile ./

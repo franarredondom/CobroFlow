@@ -1,4 +1,6 @@
 class Payment < ApplicationRecord
+  has_one :reversal, class_name: "PaymentReversal", dependent: :restrict_with_exception
+  has_one :bank_movement, foreign_key: :matched_payment_id, dependent: :restrict_with_exception
   belongs_to :invoice
   belongs_to :recorded_by, class_name: "User"
   normalizes :reference, with: ->(value) { value.strip.upcase }

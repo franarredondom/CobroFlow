@@ -26,3 +26,5 @@ El entorno de generación no dispuso de Ruby, Bundler, Docker ni PostgreSQL. No 
 folio,rut_cliente,emision,vencimiento,total_clp,descripcion
 FE-1060,DEMO-CLI-01,2026-12-01,2026-12-31,180000,Insumos
 ```
+
+> Documento de la primera versión. Los cambios y límites vigentes de V2 están en [docs/v2.md](v2.md).

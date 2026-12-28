@@ -1,0 +1,33 @@
+<header class="page-heading"><div><%= link_to "Volver a conciliación", bank_movements_path, class: "text-link" %><h1>Abono <%= @movement.reference %></h1><p class="muted"><%= @movement.description %></p></div><span class="status <%= @movement.matched? ? 'paid' : 'partial' %>"><%= @movement.matched? ? "Conciliado" : "Por conciliar" %></span></header>
+<div class="metrics three"><section class="metric"><p>Monto</p><strong><%= money(@movement.amount_clp) %></strong></section><section class="metric"><p>Fecha del abono</p><strong><%= date_cl(@movement.posted_on) %></strong></section><section class="metric"><p>Referencia</p><strong class="reference-value"><%= @movement.reference %></strong></section></div>
+<% if @movement.matched? %>
+  <section class="panel form-panel"><h2>Pago vinculado</h2>
+    <dl class="details"><dt>Factura</dt><dd><%= link_to @movement.matched_payment.invoice.number, @movement.matched_payment.invoice %></dd><dt>Referencia</dt><dd><%= @movement.matched_payment.reference %></dd><dt>Monto</dt><dd><%= money(@movement.matched_payment.amount_clp) %></dd></dl>
+    <% if current_membership.admin? %><details class="disclosure"><summary>Desvincular conciliación</summary><p class="muted">El pago no se elimina ni se revierte. Deberás revertirlo por separado si corresponde.</p>
+      <%= form_with url: unlink_bank_movement_path(@movement), class: "form-stack", data: { turbo: false } do |form| %>
+        <div class="field"><%= form.label :reason, "Motivo" %><%= form.text_area :reason, required: true, minlength: 5, maxlength: 1000, rows: 2 %></div><%= form.submit "Desvincular", class: "button danger-outline" %>
+      <% end %>
+    </details><% end %>
+  </section>
+<% elsif current_membership.can_write? %>
+  <div class="dashboard-grid">
+    <section class="panel"><div class="panel-heading"><div><h2>Vincular pago existente</h2><p>Coincidencias por referencia y monto. No crea otro pago.</p></div></div>
+      <% if @candidate_payments.any? %>
+        <%= form_with url: reconcile_bank_movement_path(@movement), class: "form-stack" do |form| %>
+          <%= form.hidden_field :mode, value: "existing" %><div class="field"><%= form.label :payment_id, "Pago registrado" %><%= form.select :payment_id, @candidate_payments.map { |payment| ["#{payment.invoice.number} — #{payment.reference} — #{money(payment.amount_clp)}", payment.id] }, { prompt: "Seleccionar pago" }, required: true %></div>
+          <%= form.submit "Vincular pago", class: "button primary" %>
+        <% end %>
+      <% else %><p class="empty">No hay pagos existentes con la misma referencia y monto.</p><% end %>
+    </section>
+    <section class="panel"><div class="panel-heading"><div><h2>Registrar pago nuevo</h2><p>Confirma la factura a la que corresponde este abono.</p></div></div>
+      <% if @candidate_invoices.any? %>
+        <%= form_with url: reconcile_bank_movement_path(@movement), class: "form-stack" do |form| %>
+          <%= form.hidden_field :mode, value: "new" %>
+          <div class="field"><%= form.label :invoice_id, "Factura pendiente" %><%= form.select :invoice_id, @candidate_invoices.map { |invoice| ["#{invoice.number} · #{invoice.client.name} · Saldo #{money(invoice.balance_clp)}#{' (monto exacto)' if invoice.balance_clp == @movement.amount_clp}", invoice.id] }, { prompt: "Seleccionar factura" }, required: true %></div>
+          <p class="muted">Se registrará un pago por <strong><%= money(@movement.amount_clp) %></strong>. El saldo no puede quedar negativo.</p>
+          <%= form.submit "Registrar y conciliar", class: "button primary" %>
+        <% end %>
+      <% else %><p class="empty">No hay facturas elegibles para aplicar este monto.</p><% end %>
+    </section>
+  </div>
+<% else %><section class="panel"><p class="muted">El abono todavía no está conciliado. Tu perfil es de consulta.</p></section><% end %>

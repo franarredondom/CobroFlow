@@ -1,0 +1,22 @@
+<header class="page-heading"><div><p class="eyebrow">TESORERÍA</p><h1>Conciliación bancaria</h1><p class="muted">Revisa los abonos importados y vincúlalos a pagos registrados o a facturas pendientes.</p></div><% if current_membership.can_write? %><%= link_to "Importar cartola CSV", import_form_bank_movements_path, class: "button primary" %><% end %></header>
+<div class="metrics three">
+  <section class="metric"><p>Abonos por conciliar</p><strong><%= @unmatched_count %></strong><small>Requieren revisión manual</small></section>
+  <section class="metric danger"><p>Monto sin conciliar</p><strong><%= money(@unmatched_total) %></strong><small>Abonos registrados en cartola</small></section>
+  <section class="metric success"><p>Monto conciliado</p><strong><%= money(@matched_total) %></strong><small>Vinculado a un pago</small></section>
+</div>
+<section class="panel table-panel">
+  <%= form_with url: bank_movements_path, method: :get, class: "filter-bar" do |form| %>
+    <%= form.search_field :q, value: params[:q], placeholder: "Referencia o descripción", aria: { label: "Buscar abono" } %>
+    <%= form.select :status, [["Todos", ""], ["Sin conciliar", "pending"], ["Conciliados", "matched"]], { selected: params[:status] }, aria: { label: "Estado de conciliación" } %>
+    <%= form.submit "Filtrar", class: "button secondary" %><%= link_to "Limpiar", bank_movements_path, class: "text-link" %>
+  <% end %>
+  <div class="table-scroll"><table><thead><tr><th>Fecha</th><th>Referencia bancaria</th><th>Descripción</th><th>Monto</th><th>Estado</th><th>Factura</th></tr></thead><tbody>
+  <% @movements.each do |movement| %><tr><td><%= date_cl(movement.posted_on) %></td><td><%= link_to movement.reference, movement %></td><td><%= movement.description.truncate(70) %></td><td class="amount"><%= money(movement.amount_clp) %></td><td><span class="status <%= movement.matched? ? 'paid' : 'partial' %>"><%= movement.matched? ? "Conciliado" : "Por conciliar" %></span></td><td><%= movement.matched_payment ? link_to(movement.matched_payment.invoice.number, movement.matched_payment.invoice) : "—" %></td></tr><% end %>
+  <% if @movements.empty? %><tr><td colspan="6" class="empty">No hay movimientos. Importa una cartola de abonos para empezar.</td></tr><% end %>
+  </tbody></table></div>
+  <div class="table-footer pagination"><span><%= @total %> registros</span><div class="actions">
+    <% if @page > 1 %><%= link_to "Anterior", bank_movements_path(page: @page - 1, q: params[:q], status: params[:status]), class: "button secondary small" %><% end %>
+    <span>Página <%= @page %> de <%= [(@total / 25.0).ceil, 1].max %></span>
+    <% if @total > @page * 25 %><%= link_to "Siguiente", bank_movements_path(page: @page + 1, q: params[:q], status: params[:status]), class: "button secondary small" %><% end %>
+  </div></div>
+</section>

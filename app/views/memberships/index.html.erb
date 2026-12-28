@@ -1,0 +1,9 @@
+<header class="page-heading"><div><h1>Equipo y permisos</h1><p class="muted">Administra los roles de los miembros existentes de esta empresa.</p></div></header>
+<section class="panel table-panel"><div class="table-scroll"><table><thead><tr><th>Usuario</th><th>Correo</th><th>Rol</th><th>Cambiar permisos</th></tr></thead><tbody>
+<% @memberships.each do |membership| %>
+<tr><td class="amount"><%= membership.user.name %><% if membership.user_id == current_user.id %> <small>(Tú)</small><% end %></td><td><%= membership.user.email %></td><td><span class="status pending"><%= role_label(membership.role) %></span></td><td>
+<% if membership.user_id != current_user.id %><%= form_with model: membership, class: "actions" do |form| %>
+<%= form.select :role, [["Administración", "admin"], ["Analista", "analyst"], ["Consulta", "viewer"]], {}, aria: { label: "Rol de #{membership.user.name}" }, class: "role-select" %><%= form.submit "Guardar", class: "button secondary small" %>
+<% end %><% else %><small>No puedes cambiar tu propio rol.</small><% end %></td></tr>
+<% end %></tbody></table></div></section>
+<section class="panel"><h2>Permisos</h2><dl class="details"><dt>Administración</dt><dd>Gestionar cartera, conciliación, roles, reversas, anulaciones y auditoría.</dd><dt>Analista</dt><dd>Registrar clientes, facturas, abonos, pagos y seguimiento de cobranza.</dd><dt>Consulta</dt><dd>Consultar cartera, reportes, conciliación y exportaciones sin editar datos.</dd></dl></section>

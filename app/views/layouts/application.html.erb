@@ -12,7 +12,7 @@
   <body class="<%= current_company ? 'workspace' : 'auth-page' %>">
     <% if current_company %>
       <aside class="sidebar">
-        <%= link_to root_path, class: "brand" do %><span class="brand-mark">C</span><span>Cobro<span class="brand-accent">Flow</span><small>CUENTAS POR COBRAR</small></span><% end %>
+        <%= link_to root_path, class: "brand" do %><span class="brand-mark">C</span><span>Cobro<span class="brand-accent">Flow</span></span><% end %>
         <div class="company-card">
           <small>EMPRESA ACTIVA</small>
           <strong><%= current_company.name %></strong>
@@ -27,8 +27,9 @@
           <%= link_to "Resumen", root_path, class: "nav-link #{'active' if controller_name == 'dashboard'}" %>
           <%= link_to "Cartera de facturas", invoices_path, class: "nav-link #{'active' if controller_name.in?(%w[invoices payments])}" %>
           <%= link_to "Clientes", clients_path, class: "nav-link #{'active' if controller_name == 'clients'}" %>
+          <%= link_to "Conciliación bancaria", bank_movements_path, class: "nav-link #{'active' if controller_name == 'bank_movements'}" %>
           <%= link_to "Cobranza", reminders_path, class: "nav-link #{'active' if controller_name == 'reminders'}" %>
-          <% if current_membership.admin? %><%= link_to "Actividad", audit_events_path, class: "nav-link #{'active' if controller_name == 'audit_events'}" %><% end %>
+          <% if current_membership.admin? %><%= link_to "Equipo", memberships_path, class: "nav-link #{'active' if controller_name == 'memberships'}" %><%= link_to "Actividad", audit_events_path, class: "nav-link #{'active' if controller_name == 'audit_events'}" %><% end %>
         </nav>
         <div class="sidebar-bottom">
           <div class="user-block"><span class="avatar"><%= current_user.name.first.upcase %></span><div><strong><%= current_user.name %></strong><small><%= role_label(current_membership.role) %></small></div></div>
@@ -37,7 +38,7 @@
       </aside>
     <% end %>
     <main class="<%= current_company ? 'main' : 'auth-main' %>">
-      <% if current_company %><div class="topbar"><span>Gestión financiera / <%= current_company.name %></span><span class="date"><%= date_cl(Date.current) %> · CLP</span></div><% end %>
+      <% if current_company %><div class="topbar"><span><%= current_company.name %></span><span class="date"><%= date_cl(Date.current) %> · CLP</span></div><% end %>
       <% flash.each do |type, message| %><div class="flash <%= type %>" role="status"><%= message %></div><% end %>
       <%= yield %>
     </main>

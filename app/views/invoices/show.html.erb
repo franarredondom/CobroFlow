@@ -1,13 +1,13 @@
 <header class="page-heading"><div><%= link_to "Volver a la cartera", invoices_path, class: "text-link" %><h1>Factura <%= @invoice.number %></h1><p class="muted"><%= @invoice.client.name %> · <%= @invoice.client.tax_id %></p></div><%= render "shared/status", invoice: @invoice %></header>
 <div class="metrics three">
   <section class="metric"><p>Total del documento</p><strong><%= money(@invoice.total_clp) %></strong></section>
-  <section class="metric success"><p>Pagado</p><strong><%= money(@invoice.paid_clp) %></strong></section>
+  <section class="metric success"><p>Pagado neto</p><strong><%= money(@invoice.paid_clp) %></strong></section>
   <section class="metric <%= 'danger' if @invoice.status == 'overdue' %>"><p>Saldo pendiente</p><strong><%= money(@invoice.balance_clp) %></strong></section>
 </div>
 <div class="dashboard-grid">
   <section class="panel"><div class="panel-heading"><div><h2>Información del documento</h2></div></div>
     <dl class="details"><dt>Fecha de emisión</dt><dd><%= date_cl(@invoice.issued_on) %></dd><dt>Fecha de vencimiento</dt><dd><%= date_cl(@invoice.due_on) %></dd><dt>Contacto</dt><dd><%= @invoice.client.contact_name.presence || "Sin contacto" %></dd><dt>Descripción</dt><dd><%= @invoice.description.presence || "Sin descripción" %></dd></dl>
-    <% if current_membership.admin? && !@invoice.cancelled_at? && @invoice.paid_clp.zero? %><%= button_to "Anular registro", cancel_invoice_path(@invoice), method: :post, class: "button danger-outline", form: { data: { turbo_confirm: "¿Anular el registro? No se emitirá una nota de crédito tributaria." } } %><% end %>
+    <% if current_membership.admin? && !@invoice.cancelled_at? && !@invoice.payments.exists? %><%= button_to "Anular registro", cancel_invoice_path(@invoice), method: :post, class: "button danger-outline", form: { data: { turbo_confirm: "¿Anular el registro? No se emitirá una nota de crédito tributaria." } } %><% end %>
   </section>
   <section class="panel"><div class="panel-heading"><div><h2>Registrar un pago</h2><p>No ejecuta transferencias bancarias.</p></div></div>
     <% if current_membership.can_write? && @invoice.balance_clp.positive? %>
@@ -21,7 +21,36 @@
     <% else %><p class="empty">No hay saldo por registrar o tu perfil es solo de consulta.</p><% end %>
   </section>
 </div>
-<section class="panel table-panel"><div class="panel-heading"><div><h2>Historial de pagos</h2><p>Movimientos registrados para esta factura.</p></div></div><div class="table-scroll"><table><thead><tr><th>Fecha</th><th>Referencia</th><th>Método</th><th>Registrado por</th><th>Monto</th></tr></thead><tbody>
-  <% @invoice.payments.includes(:recorded_by).order(paid_on: :desc).each do |payment| %><tr><td><%= date_cl(payment.paid_on) %></td><td><%= payment.reference %></td><td><%= payment_method_label(payment.method) %></td><td><%= payment.recorded_by.name %></td><td class="amount"><%= money(payment.amount_clp) %></td></tr><% end %>
-  <% unless @invoice.payments.exists? %><tr><td colspan="5" class="empty">Todavía no se han registrado pagos.</td></tr><% end %>
+<section class="panel table-panel"><div class="panel-heading"><div><h2>Historial de pagos</h2><p>Las reversas conservan el movimiento original y no se incluyen en el saldo pagado.</p></div></div><div class="table-scroll"><table><thead><tr><th>Fecha</th><th>Referencia</th><th>Método</th><th>Usuario</th><th>Monto</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>
+  <% @invoice.payments.includes(:recorded_by, :reversal, :bank_movement).order(paid_on: :desc).each do |payment| %>
+    <tr><td><%= date_cl(payment.paid_on) %></td><td><%= payment.reference %></td><td><%= payment_method_label(payment.method) %></td><td><%= payment.recorded_by.name %></td><td class="amount"><%= money(payment.amount_clp) %></td>
+    <td><% if payment.reversal %><span class="status cancelled">Revertido</span><small class="block reversal-note"><%= payment.reversal.reason %></small><% elsif payment.bank_movement %><span class="status paid">Conciliado</span><% else %><span class="status pending">Registrado</span><% end %></td>
+    <td><% if current_membership.admin? && payment.reversal.nil? %>
+      <% if payment.bank_movement %><%= link_to "Ver conciliación", payment.bank_movement, class: "text-link" %><% else %>
+      <details class="disclosure compact-disclosure"><summary>Revertir</summary><%= form_with url: reverse_invoice_payment_path(@invoice, payment), class: "form-stack", data: { turbo: false } do |form| %>
+        <div class="field"><%= form.label :reason, "Motivo obligatorio" %><%= form.text_area :reason, required: true, minlength: 5, maxlength: 1000, rows: 2 %></div><%= form.submit "Confirmar reversa", class: "button danger-outline small" %>
+      <% end %></details><% end %>
+    <% else %>—<% end %></td></tr>
+  <% end %>
+  <% unless @invoice.payments.exists? %><tr><td colspan="7" class="empty">Todavía no se han registrado pagos.</td></tr><% end %>
 </tbody></table></div></section>
+
+<div class="dashboard-grid contact-grid">
+  <section class="panel"><div class="panel-heading"><div><h2>Seguimiento de cobranza</h2><p>Registra contactos y compromisos de pago del cliente.</p></div></div>
+    <% if current_membership.can_write? && @invoice.balance_clp.positive? %>
+      <%= form_with url: invoice_collection_contacts_path(@invoice), scope: :collection_contact, class: "form-stack" do |form| %>
+        <div class="form-grid"><div class="field"><%= form.label :channel, "Canal" %><%= form.select :channel, [["Teléfono", "phone"], ["Correo", "email"], ["Otro", "other"]] %></div>
+        <div class="field"><%= form.label :outcome, "Resultado" %><%= form.select :outcome, [["Contactado", "contacted"], ["Sin respuesta", "no_response"], ["Compromiso de pago", "promise"], ["En revisión", "dispute"]] %></div></div>
+        <div class="field"><%= form.label :notes, "Detalle de la gestión" %><%= form.text_area :notes, required: true, maxlength: 2000, rows: 3 %></div>
+        <p class="muted">Si hay compromiso de pago, indica fecha y monto.</p>
+        <div class="form-grid"><div class="field"><%= form.label :promise_on, "Fecha comprometida" %><%= form.date_field :promise_on, min: Date.current %></div><div class="field"><%= form.label :promise_clp, "Monto comprometido (CLP)" %><%= form.number_field :promise_clp, min: 1, max: @invoice.balance_clp, step: 1 %></div></div>
+        <%= form.submit "Guardar gestión", class: "button primary" %>
+      <% end %>
+    <% else %><p class="empty">La factura no tiene saldo pendiente o tu perfil es de solo consulta.</p><% end %>
+  </section>
+  <section class="panel"><div class="panel-heading"><div><h2>Historial de gestiones</h2><p>Últimos 25 contactos</p></div></div>
+    <% contacts = @invoice.collection_contacts.includes(:recorded_by).order(created_at: :desc, id: :desc).limit(25) %>
+    <% contacts.each do |contact| %><div class="contact-entry"><strong><%= collection_outcome_label(contact.outcome) %></strong><small><%= collection_channel_label(contact.channel) %> · <%= contact.recorded_by.name %> · <%= date_cl(contact.created_at) %></small><p><%= contact.notes %></p><% if contact.outcome == "promise" %><span class="status partial"><%= money(contact.promise_clp) %> al <%= date_cl(contact.promise_on) %></span><% end %></div><% end %>
+    <% if contacts.empty? %><p class="empty">Todavía no hay gestiones para esta factura.</p><% end %>
+  </section>
+</div>

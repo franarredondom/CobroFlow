@@ -22,7 +22,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: ruby/setup-ruby@v1
-        with:
-          bundler-cache: true
-      - run: bin/rails db:create db:migrate
-      - run: bundle exec rspec
+      - run: gem install bundler -v 2.5.22 --no-document
+      - run: bundle _2.5.22_ lock --add-platform x86_64-linux
+      - run: bundle _2.5.22_ install
+      - run: bundle _2.5.22_ exec rails db:create db:migrate
+      - run: bundle _2.5.22_ exec rspec

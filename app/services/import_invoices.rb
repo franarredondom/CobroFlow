@@ -12,7 +12,7 @@ class ImportInvoices
       table.each_with_index do |row, index|
         begin
           raise InvalidFile, "Cantidad de campos incorrecta." unless row.headers == HEADERS
-          client = company.clients.find_by(tax_id: row["rut_cliente"].to_s.strip.upcase.delete("."))
+          client = company.clients.find_by(tax_id: ChileanRut.normalize(row["rut_cliente"]))
           raise InvalidFile, "El cliente no existe en esta empresa." unless client
           amount = row["total_clp"].to_s
           raise InvalidFile, "El monto debe contener solo dígitos." unless amount.match?(/\A[1-9]\d*\z/)

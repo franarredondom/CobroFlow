@@ -15,7 +15,7 @@ class ApplicationController < ActionController::Base
   def require_login
     return if current_user && current_company
     reset_session
-    redirect_to login_path, alert: "Inicia sesión para continuar."
+    redirect_to login_path
   end
   def require_write
     return if current_membership.can_write?

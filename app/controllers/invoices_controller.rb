@@ -4,7 +4,7 @@ class InvoicesController < ApplicationController
   before_action :require_admin, only: :cancel
   before_action :set_invoice, only: [:show, :cancel]
   def index
-    scope = current_company.invoices.includes(:client, :payments).order(due_on: :asc, id: :desc)
+    scope = current_company.invoices.includes(:client, payments: :reversal).order(due_on: :asc, id: :desc)
     if params[:q].present?
       search = "%#{Invoice.sanitize_sql_like(params[:q].to_s.strip)}%"
       scope = scope.joins(:client).where("invoices.number ILIKE :q OR clients.name ILIKE :q", q: search)

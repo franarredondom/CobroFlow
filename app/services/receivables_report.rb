@@ -1,7 +1,7 @@
 class ReceivablesReport
   attr_reader :invoices, :today
   def initialize(company, today: Date.current)
-    @invoices = company.invoices.includes(:payments, :client).active.to_a
+    @invoices = company.invoices.includes(:client, payments: :reversal).active.to_a
     @today = today
   end
   def collected = invoices.sum(&:paid_clp)

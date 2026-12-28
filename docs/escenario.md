@@ -48,3 +48,5 @@ CobroFlow no es un emisor tributario ni un banco. Centraliza el seguimiento inte
 | P1 | Paginación y cálculos agregados SQL | Soportar carteras grandes sin cargar todos los registros. |
 | P2 | Integración tributaria | Solo previa validación y permisos de la integración oficial; no simular emisión real. |
 | P2 | Despliegue público seguro | Backups, HTTPS, aislamiento, secretos, observabilidad y revisión de seguridad. |
+
+> Documento de la primera versión. Los cambios y límites vigentes de V2 están en [docs/v2.md](v2.md).

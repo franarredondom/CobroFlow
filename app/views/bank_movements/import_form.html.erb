@@ -1,0 +1,10 @@
+<header class="page-heading"><div><%= link_to "Volver a conciliación", bank_movements_path, class: "text-link" %><h1>Importar abonos de cartola</h1><p class="muted">Usa una exportación CSV normalizada de abonos recibidos. No se conecta a ningún banco.</p></div></header>
+<section class="panel form-panel">
+  <h2>Selecciona el archivo</h2><p class="muted space-after">Máximo 1 MB y 500 abonos positivos en CLP. Las referencias idénticas se omiten; los conflictos cancelan la importación.</p>
+  <div class="csv-sample"><strong>Formato: UTF-8, separado por comas</strong><code>fecha,referencia,monto_clp,descripcion</code><code><%= (Date.current - 1).iso8601 %>,BANCO-0001,350000,Transferencia recibida</code></div>
+  <%= form_with url: import_csv_bank_movements_path, multipart: true, class: "form-stack", data: { turbo: false } do |form| %>
+    <div class="field"><%= form.label :file, "Archivo CSV" %><%= form.file_field :file, accept: ".csv,text/csv", required: true %></div>
+    <p class="muted">La carga no crea pagos: deberás revisar y confirmar cada conciliación.</p>
+    <div class="actions"><%= form.submit "Importar abonos", class: "button primary" %><%= link_to "Cancelar", bank_movements_path, class: "button secondary" %></div>
+  <% end %>
+</section>

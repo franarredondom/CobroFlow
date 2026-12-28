@@ -2,6 +2,7 @@ class Invoice < ApplicationRecord
   belongs_to :company
   belongs_to :client
   has_many :payments, dependent: :restrict_with_exception
+  has_many :collection_contacts, dependent: :restrict_with_exception
   has_many :reminders, dependent: :restrict_with_exception
   normalizes :number, with: ->(value) { value.strip.upcase }
   validates :number, :issued_on, :due_on, presence: true
@@ -13,7 +14,11 @@ class Invoice < ApplicationRecord
 
   # Monetary units are whole CLP pesos (CLP has no minor currency unit).
   def paid_clp
-    payments.loaded? ? payments.select(&:persisted?).sum(&:amount_clp) : payments.sum(:amount_clp)
+    if payments.loaded?
+      payments.select { |payment| payment.persisted? && payment.reversal.nil? }.sum(&:amount_clp)
+    else
+      payments.left_joins(:reversal).where(payment_reversals: { id: nil }).sum(:amount_clp)
+    end
   end
   def balance_clp = cancelled_at? ? 0 : total_clp - paid_clp
   def status(today: Date.current)

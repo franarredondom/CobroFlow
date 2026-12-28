@@ -50,3 +50,5 @@ erDiagram
 - Rails Getting Started: https://guides.rubyonrails.org/v8.0/getting_started.html
 - Rails Security: https://guides.rubyonrails.org/v8.0/security.html
 - Active Record Query Interface: https://guides.rubyonrails.org/active_record_querying.html
+
+> Documento de la primera versión. Los cambios y límites vigentes de V2 están en [docs/v2.md](v2.md).

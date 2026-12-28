@@ -23,3 +23,5 @@ No publicar este texto ni afirmar que las pruebas pasaron hasta comprobar el MVP
 - Captura de detalle de factura con pagos parciales.
 - Captura de filtros de cartera.
 - Captura de GitHub Actions con pruebas exitosas.
+
+> Documento de la primera versión. Los cambios y límites vigentes de V2 están en [docs/v2.md](v2.md).

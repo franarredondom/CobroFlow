@@ -1,0 +1,8 @@
+<header class="page-heading"><div><h1>Clientes</h1><p class="muted">Empresas a las que se vende a crédito.</p></div><% if current_membership.can_write? %><%= link_to "Nuevo cliente", new_client_path, class: "button primary" %><% end %></header>
+<section class="panel table-panel">
+  <%= form_with url: clients_path, method: :get, class: "filter-bar" do |form| %><%= form.search_field :q, value: params[:q], placeholder: "Buscar nombre o RUT", aria: { label: "Buscar cliente" } %><%= form.submit "Buscar", class: "button secondary" %><%= link_to "Limpiar", clients_path, class: "text-link" %><% end %>
+  <div class="table-scroll"><table><thead><tr><th>Razón social</th><th>RUT</th><th>Contacto</th><th>Plazo</th><th></th></tr></thead><tbody>
+  <% @clients.each do |client| %><tr><td class="amount"><%= client.name %></td><td><%= client.tax_id %></td><td><%= client.contact_name.presence || "—" %><small class="block"><%= client.email %></small></td><td><%= client.payment_terms_days %> días</td><td><% if current_membership.can_write? %><%= link_to "Editar", edit_client_path(client), class: "text-link" %><% end %></td></tr><% end %>
+  <% if @clients.empty? %><tr><td colspan="5" class="empty">No hay clientes para mostrar.</td></tr><% end %>
+  </tbody></table></div>
+</section>

@@ -1,0 +1,8 @@
+<header class="page-heading"><div><%= link_to "Volver a la cartera", invoices_path, class: "text-link" %><h1>Importar facturas</h1><p class="muted">Carga documentos ya emitidos desde tu sistema contable.</p></div></header>
+<section class="panel form-panel"><h2>Archivo CSV</h2>
+<p class="muted">Máximo 500 filas y 1 MB. Los clientes deben estar registrados previamente. Una fila inválida impide toda la importación; no se crean duplicados.</p>
+<div class="demo-info"><strong>Columnas requeridas (separadas por coma)</strong><p style="overflow-wrap:anywhere">folio,rut_cliente,emision,vencimiento,total_clp,descripcion</p><p>Fechas AAAA-MM-DD, montos en pesos sin separadores.</p><p>Ejemplo: FE-1060,DEMO-CLI-01,2026-12-01,2026-12-31,180000,Insumos</p></div>
+<%= form_with url: submit_import_invoices_path, multipart: true, class: "form-stack", data: { turbo: false } do |form| %>
+  <div class="field"><%= form.label :file, "Seleccionar archivo" %><%= form.file_field :file, accept: ".csv,text/csv", required: true %></div>
+  <div class="actions"><%= form.submit "Importar facturas", class: "button primary" %><%= link_to "Cancelar", invoices_path, class: "button secondary" %></div>
+<% end %></section>

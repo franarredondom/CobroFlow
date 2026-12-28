@@ -1,0 +1,5 @@
+<header class="page-heading"><div><h1>Actividad</h1><p class="muted">Últimos 100 movimientos registrados en esta empresa.</p></div></header>
+<section class="panel table-panel"><div class="table-scroll"><table><thead><tr><th>Fecha y hora</th><th>Acción</th><th>Usuario</th><th>Registro</th><th>Detalle</th></tr></thead><tbody>
+<% @events.each do |event| %><tr><td><%= event.created_at.in_time_zone.strftime("%d/%m/%Y %H:%M") %></td><td><%= event_label(event.action) %></td><td><%= event.actor&.name || "Sistema" %></td><td><%= event.subject_type %> #<%= event.subject_id %></td><td><% if event.metadata["invoice"] %><%= event.metadata["invoice"] %><% elsif event.metadata["number"] %><%= event.metadata["number"] %><% else %>—<% end %></td></tr><% end %>
+<% if @events.empty? %><tr><td colspan="5" class="empty">Aún no hay actividad.</td></tr><% end %>
+</tbody></table></div></section>

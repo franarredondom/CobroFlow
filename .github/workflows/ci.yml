@@ -1,0 +1,28 @@
+name: Rails CI
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: cobroflow
+          POSTGRES_PASSWORD: cobroflow_dev
+          POSTGRES_DB: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U cobroflow"
+          --health-interval 10s --health-timeout 5s --health-retries 5
+    env:
+      RAILS_ENV: test
+      DB_USER: cobroflow
+      DB_PASSWORD: cobroflow_dev
+      DB_HOST: localhost
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+      - run: bin/rails db:create db:migrate
+      - run: bundle exec rspec

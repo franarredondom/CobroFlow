@@ -1,0 +1,15 @@
+<header class="page-heading"><div><h1>Cartera de facturas</h1><p class="muted">Consulta los documentos comerciales y sus saldos.</p></div><div class="actions">
+  <%= link_to "Exportar CSV", invoices_path(format: :csv, q: params[:q], status: params[:status]), class: "button secondary", data: { turbo: false } %>
+  <% if current_membership.can_write? %><%= link_to "Importar CSV", import_invoices_path, class: "button secondary" %><%= link_to "Nueva factura", new_invoice_path, class: "button primary" %><% end %>
+</div></header>
+<section class="panel table-panel">
+  <%= form_with url: invoices_path, method: :get, class: "filter-bar" do |form| %>
+    <%= form.search_field :q, value: params[:q], placeholder: "Buscar folio o cliente", aria: { label: "Buscar factura" } %>
+    <%= form.select :status, [["Todos los estados", ""], *%w[pending partial overdue paid cancelled].map { |s| [status_label(s), s] }], { selected: params[:status] }, aria: { label: "Estado" } %>
+    <%= form.submit "Filtrar", class: "button secondary" %><%= link_to "Limpiar", invoices_path, class: "text-link" %>
+  <% end %>
+  <div class="table-scroll"><table><thead><tr><th>Folio</th><th>Cliente</th><th>Vencimiento</th><th>Total</th><th>Saldo</th><th>Estado</th></tr></thead><tbody>
+  <% @invoices.each do |invoice| %><tr><td><%= link_to invoice.number, invoice %></td><td><%= invoice.client.name %></td><td><%= date_cl(invoice.due_on) %></td><td><%= money(invoice.total_clp) %></td><td class="amount"><%= money(invoice.balance_clp) %></td><td><%= render "shared/status", invoice: invoice %></td></tr><% end %>
+  <% if @invoices.empty? %><tr><td colspan="6" class="empty">No hay facturas para los filtros seleccionados.</td></tr><% end %>
+  </tbody></table></div><div class="table-footer"><%= @invoices.size %> registros · <%= money(@invoices.sum(&:balance_clp)) %> de saldo</div>
+</section>

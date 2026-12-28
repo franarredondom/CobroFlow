@@ -1,0 +1,33 @@
+<header class="page-heading">
+  <div><p class="eyebrow">GESTIÓN DE CARTERA</p><h1>Resumen de cobranza</h1><p class="muted">Revisa el saldo pendiente y prioriza las facturas que requieren atención.</p></div>
+  <% if current_membership.can_write? %><%= link_to "Nueva factura", new_invoice_path, class: "button primary" %><% end %>
+</header>
+<div class="metrics">
+  <section class="metric"><p>Saldo pendiente total</p><strong><%= money(@report.outstanding) %></strong><small>Facturas activas sin liquidar</small></section>
+  <section class="metric danger"><p>Cartera vencida</p><strong><%= money(@report.overdue_total) %></strong><small><%= @report.overdue.length %> facturas vencidas</small></section>
+  <section class="metric"><p>Por vencer en 7 días</p><strong><%= money(@report.due_soon.sum(&:balance_clp)) %></strong><small><%= @report.due_soon.length %> facturas próximas</small></section>
+  <section class="metric success"><p>Pagos registrados</p><strong><%= money(@report.collected) %></strong><small>Histórico de facturas activas</small></section>
+</div>
+<div class="dashboard-grid">
+  <section class="panel">
+    <div class="panel-heading"><div><h2>Antigüedad de cartera</h2><p>Distribución del saldo por fecha de vencimiento</p></div></div>
+    <% max = [@report.aging.values.max, 1].max %>
+    <div class="aging-chart">
+      <% @report.aging.each do |label, amount| %>
+        <div class="chart-row"><span><%= label %></span><div class="chart-track"><div class="chart-bar <%= 'past-due' unless label == 'Por vencer' %>" style="width:<%= (amount.to_f / max * 100).round(1) %>%"></div></div><strong><%= money(amount) %></strong></div>
+      <% end %>
+    </div>
+  </section>
+  <section class="panel">
+    <div class="panel-heading"><div><h2>Próximos vencimientos</h2><p>Del <%= date_cl(Date.current) %> al <%= date_cl(Date.current + 7) %></p></div></div>
+    <% @upcoming.each do |invoice| %><div class="upcoming-row"><div><%= link_to invoice.number, invoice %><small><%= invoice.client.name %></small></div><div class="right"><strong><%= money(invoice.balance_clp) %></strong><small><%= date_cl(invoice.due_on) %></small></div></div><% end %>
+    <% if @upcoming.empty? %><p class="empty">No hay facturas próximas a vencer.</p><% end %>
+  </section>
+</div>
+<section class="panel table-panel">
+  <div class="panel-heading"><div><h2>Prioridades de cobranza</h2><p>Facturas vencidas, comenzando por las más antiguas</p></div><%= link_to "Ver cartera vencida", invoices_path(status: "overdue"), class: "text-link" %></div>
+  <div class="table-scroll"><table><thead><tr><th>Factura</th><th>Cliente</th><th>Vencimiento</th><th>Días de atraso</th><th>Saldo</th><th>Estado</th></tr></thead><tbody>
+  <% @priority.each do |invoice| %><tr><td><%= link_to invoice.number, invoice %></td><td><%= invoice.client.name %></td><td><%= date_cl(invoice.due_on) %></td><td><strong class="text-danger"><%= (Date.current - invoice.due_on).to_i %> días</strong></td><td class="amount"><%= money(invoice.balance_clp) %></td><td><%= render "shared/status", invoice: invoice %></td></tr><% end %>
+  <% if @priority.empty? %><tr><td colspan="6" class="empty">No hay facturas vencidas.</td></tr><% end %>
+  </tbody></table></div>
+</section>

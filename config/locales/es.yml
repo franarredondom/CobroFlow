@@ -1,0 +1,19 @@
+es:
+  activerecord:
+    attributes:
+      invoice:
+        client: Cliente
+        number: Folio
+        issued_on: Fecha de emisión
+        due_on: Vencimiento
+        total_clp: Monto
+      payment:
+        amount_clp: Monto
+        reference: Referencia
+        paid_on: Fecha del pago
+      client:
+        name: Razón social
+        tax_id: RUT
+        payment_terms_days: Plazo de pago
+  errors:
+    format: "%{attribute} %{message}"

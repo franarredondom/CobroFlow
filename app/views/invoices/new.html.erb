@@ -1,0 +1,16 @@
+<header class="page-heading"><div><%= link_to "Volver a la cartera", invoices_path, class: "text-link" %><h1>Registrar factura</h1><p class="muted">Registra un documento emitido fuera de CobroFlow. No se emite un DTE.</p></div></header>
+<section class="panel form-panel">
+  <%= render "shared/errors", record: @invoice %>
+  <% if current_company.clients.none? %><p>Antes de registrar una factura, <%= link_to "crea un cliente", new_client_path %>.</p><% end %>
+  <%= form_with model: @invoice, class: "form-stack", data: { controller: "invoice-form" } do |form| %>
+    <div class="field"><%= form.label :client_id, "Cliente" %><%= form.select :client_id, current_company.clients.order(:name).map { |client| [client.name, client.id, { data: { terms: client.payment_terms_days } }] }, { prompt: "Seleccionar cliente" }, required: true, data: { "invoice-form-target": "client", action: "change->invoice-form#updateDue" } %></div>
+    <div class="field"><%= form.label :number, "Folio / número de factura" %><%= form.text_field :number, required: true, placeholder: "FE-1048" %></div>
+    <div class="form-grid">
+      <div class="field"><%= form.label :issued_on, "Emisión" %><%= form.date_field :issued_on, required: true, max: Date.current, data: { "invoice-form-target": "issued", action: "change->invoice-form#updateDue" } %></div>
+      <div class="field"><%= form.label :due_on, "Vencimiento" %><%= form.date_field :due_on, required: true, data: { "invoice-form-target": "due" } %></div>
+    </div>
+    <div class="field"><%= form.label :total_clp, "Monto total (CLP, IVA incluido si corresponde)" %><%= form.number_field :total_clp, min: 1, step: 1, required: true %></div>
+    <div class="field"><%= form.label :description, "Descripción / orden de compra" %><%= form.text_area :description, rows: 3 %></div>
+    <div class="actions"><%= form.submit "Registrar factura", class: "button primary" %><%= link_to "Cancelar", invoices_path, class: "button secondary" %></div>
+  <% end %>
+</section>

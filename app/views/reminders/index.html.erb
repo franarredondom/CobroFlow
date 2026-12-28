@@ -1,0 +1,5 @@
+<header class="page-heading"><div><h1>Tareas de cobranza</h1><p class="muted">Seguimiento interno de cuentas vencidas. No se envían correos automáticamente.</p></div><% if current_membership.can_write? %><%= button_to "Generar tareas de hoy", generate_reminders_path, method: :post, class: "button primary" %><% end %></header>
+<section class="panel table-panel"><div class="table-scroll"><table><thead><tr><th>Fecha</th><th>Factura</th><th>Cliente</th><th>Saldo actual</th><th>Estado actual</th></tr></thead><tbody>
+<% @reminders.each do |reminder| %><tr><td><%= date_cl(reminder.scheduled_on) %></td><td><%= link_to reminder.invoice.number, reminder.invoice %></td><td><%= reminder.invoice.client.name %></td><td class="amount"><%= money(reminder.invoice.balance_clp) %></td><td><%= render "shared/status", invoice: reminder.invoice %></td></tr><% end %>
+<% if @reminders.empty? %><tr><td colspan="5" class="empty">No hay tareas. Genera las de hoy para revisar la cartera vencida.</td></tr><% end %>
+</tbody></table></div></section>

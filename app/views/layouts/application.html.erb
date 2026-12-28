@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <title><%= content_for(:title) || "CobroFlow · Gestión de cobranza" %></title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+  <body class="<%= current_company ? 'workspace' : 'auth-page' %>">
+    <% if current_company %>
+      <aside class="sidebar">
+        <%= link_to root_path, class: "brand" do %><span class="brand-mark">C</span><span>Cobro<span class="brand-accent">Flow</span><small>CUENTAS POR COBRAR</small></span><% end %>
+        <div class="company-card">
+          <small>EMPRESA ACTIVA</small>
+          <strong><%= current_company.name %></strong>
+          <% if current_user.memberships.size > 1 %>
+            <%= form_with url: workspace_path, method: :patch, class: "workspace-switch" do |form| %>
+              <%= form.select :company_id, options_from_collection_for_select(current_user.companies, :id, :name, current_company.id), {}, aria: { label: "Seleccionar empresa" } %>
+              <%= form.submit "Cambiar", class: "button subtle small" %>
+            <% end %>
+          <% end %>
+        </div>
+        <nav aria-label="Navegación principal">
+          <%= link_to "Resumen", root_path, class: "nav-link #{'active' if controller_name == 'dashboard'}" %>
+          <%= link_to "Cartera de facturas", invoices_path, class: "nav-link #{'active' if controller_name.in?(%w[invoices payments])}" %>
+          <%= link_to "Clientes", clients_path, class: "nav-link #{'active' if controller_name == 'clients'}" %>
+          <%= link_to "Cobranza", reminders_path, class: "nav-link #{'active' if controller_name == 'reminders'}" %>
+          <% if current_membership.admin? %><%= link_to "Actividad", audit_events_path, class: "nav-link #{'active' if controller_name == 'audit_events'}" %><% end %>
+        </nav>
+        <div class="sidebar-bottom">
+          <div class="user-block"><span class="avatar"><%= current_user.name.first.upcase %></span><div><strong><%= current_user.name %></strong><small><%= role_label(current_membership.role) %></small></div></div>
+          <%= button_to "Cerrar sesión", logout_path, method: :delete, class: "button subtle full" %>
+        </div>
+      </aside>
+    <% end %>
+    <main class="<%= current_company ? 'main' : 'auth-main' %>">
+      <% if current_company %><div class="topbar"><span>Gestión financiera / <%= current_company.name %></span><span class="date"><%= date_cl(Date.current) %> · CLP</span></div><% end %>
+      <% flash.each do |type, message| %><div class="flash <%= type %>" role="status"><%= message %></div><% end %>
+      <%= yield %>
+    </main>
+  </body>
+</html>

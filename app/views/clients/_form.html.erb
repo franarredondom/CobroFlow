@@ -1,0 +1,9 @@
+<section class="panel form-panel">
+  <%= render "shared/errors", record: client %>
+  <%= form_with model: client, class: "form-stack" do |form| %>
+    <div class="form-grid"><div class="field"><%= form.label :name, "Razón social" %><%= form.text_field :name, required: true %></div><div class="field"><%= form.label :tax_id, "RUT / identificador tributario" %><%= form.text_field :tax_id, required: true, placeholder: "76XXXXXX-X" %></div></div>
+    <div class="form-grid"><div class="field"><%= form.label :contact_name, "Nombre de contacto" %><%= form.text_field :contact_name %></div><div class="field"><%= form.label :email, "Correo de contacto" %><%= form.email_field :email %></div></div>
+    <div class="field"><%= form.label :payment_terms_days, "Plazo de crédito (días)" %><%= form.number_field :payment_terms_days, min: 0, max: 180, step: 1, required: true %></div>
+    <div class="actions"><%= form.submit "Guardar cliente", class: "button primary" %><%= link_to "Cancelar", clients_path, class: "button secondary" %></div>
+  <% end %>
+</section>

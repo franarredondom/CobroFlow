@@ -1,5 +1,8 @@
-# Synthetic dataset only. Never enable this on a public production instance.
-if ENV["DEMO_SEED"] != "true" || Rails.env.production?
+# Two distinct modes: read-only public portfolio or local writable development.
+if PublicDemo.enabled?
+  PublicDemo.seed!
+  puts "Read-only public portfolio demo prepared."
+elsif ENV["DEMO_SEED"] != "true" || Rails.env.production?
   puts "Demo seeds skipped. Set DEMO_SEED=true in development."
 else
 today = Date.current

@@ -10,7 +10,7 @@ class Client < ApplicationRecord
   private
   def tax_id_format
     return if tax_id.blank?
-    return if !Rails.env.production? && tax_id.match?(/\ADEMO-[A-Z0-9-]+\z/)
+    return if tax_id.match?(/\ADEMO-[A-Z0-9-]+\z/) && (!Rails.env.production? || (PublicDemo.enabled? && company&.tax_id == PublicDemo::COMPANY_TAX_ID))
     errors.add(:tax_id, "no tiene un dígito verificador válido") unless ChileanRut.valid?(tax_id)
   end
 end

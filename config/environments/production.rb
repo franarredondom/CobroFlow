@@ -9,6 +9,10 @@ Rails.application.configure do
   config.logger = ActiveSupport::TaggedLogging.logger(STDOUT)
   config.log_level = ENV.fetch("RAILS_LOG_LEVEL", "info")
   config.active_record.dump_schema_after_migration = false
-  config.hosts << ENV.fetch("APP_HOST")
+  config.public_file_server.enabled = true
+  app_host = ENV["APP_HOST"].presence || ENV["RENDER_EXTERNAL_HOSTNAME"].presence
+  raise "Configure APP_HOST or RENDER_EXTERNAL_HOSTNAME" unless app_host
+  config.hosts << app_host
+  config.host_authorization = { exclude: ->(request) { request.path == "/up" } }
   config.secret_key_base = ENV.fetch("SECRET_KEY_BASE")
 end

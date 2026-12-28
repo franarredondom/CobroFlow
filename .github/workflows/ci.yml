@@ -27,3 +27,15 @@ jobs:
       - run: bundle _2.5.22_ install
       - run: bundle _2.5.22_ exec rails db:create db:migrate
       - run: bundle _2.5.22_ exec rspec
+      - name: Production demo smoke test
+        env:
+          RAILS_ENV: production
+          APP_HOST: cobroflow.example.test
+          DATABASE_URL: postgresql://cobroflow:cobroflow_dev@localhost:5432/cobroflow_production_ci
+          DEMO_PUBLIC: "true"
+          SECRET_KEY_BASE: ci-only-demo-secret-not-used-in-deployment-047091aedd32957df9792945
+        run: |
+          bundle _2.5.22_ exec rails db:create db:migrate db:seed
+          bundle _2.5.22_ exec rails assets:precompile
+          bundle _2.5.22_ exec rails runner 'abort("Demo not prepared") unless PublicDemo.membership&.role == "viewer" && PublicDemo.membership.company.invoices.count == 13'
+

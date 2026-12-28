@@ -5,9 +5,19 @@ class SessionsController < ApplicationController
   }
 
   def new
-    redirect_to root_path if current_user && current_company
+    if public_demo_enabled?
+      member = PublicDemo.membership
+      if member && current_user&.id == member.user_id && current_membership&.id == member.id
+        redirect_to root_path
+      else
+        reset_session
+      end
+    else
+      redirect_to root_path if current_user && current_company
+    end
   end
   def create
+    return redirect_to(login_path, status: :see_other) if public_demo_enabled?
     user = User.find_by(email: params[:email].to_s.strip.downcase)
     if user&.authenticate(params[:password].to_s) && user.memberships.exists?
       reset_session
@@ -20,6 +30,14 @@ class SessionsController < ApplicationController
     end
   end
   def demo
+    if public_demo_enabled?
+      member = PublicDemo.membership
+      return redirect_to(login_path, alert: "La demostración no está lista.") unless member
+      reset_session
+      session[:user_id] = member.user_id
+      session[:company_id] = member.company_id
+      return redirect_to(root_path, status: :see_other)
+    end
     unless Rails.env.development? && ENV["DEMO_SEED"] == "true"
       return head :not_found
     end

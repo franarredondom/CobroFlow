@@ -1,6 +1,6 @@
 class ApplicationController < ActionController::Base
   before_action :require_login
-  helper_method :current_user, :current_company, :current_membership
+  helper_method :current_user, :current_company, :current_membership, :public_demo_enabled?
 
   private
   def current_user
@@ -12,8 +12,14 @@ class ApplicationController < ActionController::Base
       current_user.memberships.includes(:company).first
   end
   def current_company = current_membership&.company
+  def public_demo_enabled? = PublicDemo.enabled?
   def require_login
-    return if current_user && current_company
+    if public_demo_enabled?
+      member = PublicDemo.membership
+      return if member && current_user&.id == member.user_id && current_membership&.id == member.id
+    else
+      return if current_user && current_company
+    end
     reset_session
     redirect_to login_path
   end

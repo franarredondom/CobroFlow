@@ -38,7 +38,7 @@
       </aside>
     <% end %>
     <main class="<%= current_company ? 'main' : 'auth-main' %>">
-      <% if current_company %><div class="topbar"><span><%= current_company.name %></span><span class="date"><%= date_cl(Date.current) %> · CLP</span></div><% end %>
+      <% if current_company %><div class="topbar"><span><%= current_company.name %></span><span class="date"><%= date_cl(Date.current) %> · CLP<% if public_demo_enabled? %> · Demo de solo consulta<% end %></span></div><% end %>
       <% flash.each do |type, message| %><div class="flash <%= type %>" role="status"><%= message %></div><% end %>
       <%= yield %>
     </main>

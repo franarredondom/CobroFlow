@@ -1,6 +1,11 @@
 <section class="login-card">
   <div class="brand dark"><span class="brand-mark">C</span><span>Cobro<span class="brand-accent">Flow</span><small>CUENTAS POR COBRAR</small></span></div>
   <h1>Bienvenido a CobroFlow</h1>
+  <% if public_demo_enabled? %>
+    <p>Explora una cartera de facturas ficticias, conciliaciones y compromisos de pago en modo de solo consulta.</p>
+    <%= button_to "Explorar demostración", demo_login_path, method: :post, class: "button primary full" %>
+    <div class="login-demo"><small>Proyecto de portafolio de Francisca Arredondo · Ruby on Rails, PostgreSQL y Hotwire.</small><%= link_to "Ver repositorio", "https://github.com/franarredondom/CobroFlow", class: "text-link", target: "_blank", rel: "noopener" %></div>
+  <% else %>
   <p>Ingresa para gestionar tus cuentas por cobrar.</p>
   <%= form_with url: login_path, class: "form-stack" do |form| %>
     <div class="field"><%= form.label :email, "Correo electrónico" %><%= form.email_field :email, required: true, autocomplete: "email", placeholder: "nombre@empresa.cl" %></div>
@@ -12,5 +17,6 @@
       <%= button_to "Entrar como administrador demo", demo_login_path, method: :post, class: "button secondary full" %>
       <details class="demo-credentials"><summary>Ver credenciales de prueba</summary><p>admin@demo.cobroflow.test<br>analista@demo.cobroflow.test<br>consulta@demo.cobroflow.test</p><p>DemoCobroFlow!2026</p></details>
     </div>
+  <% end %>
   <% end %>
 </section>

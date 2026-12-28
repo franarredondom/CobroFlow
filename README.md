@@ -82,6 +82,10 @@ Instala Ruby 3.3 y PostgreSQL 16; crea un usuario local `cobroflow` con permiso 
 
 El MVP no emite DTE ni notas de crédito ante el SII; anular significa anular un registro interno. Valida el dígito verificador de RUT localmente; no consulta registros oficiales. No mueve dinero, envía correos ni realiza factoring real. La conciliación es manual a partir de CSV y no es una integración bancaria. Los identificadores y clientes son ficticios. Las tareas usan Active Job pero se ejecutan al pedirlas desde la interfaz; no existe scheduler persistente. La provisión de cuentas sigue siendo por seeds; la UI permite cambiar roles de miembros existentes. Se necesitan restablecimiento de contraseña, paginación completa, límites por usuario, seguridad y pruebas de concurrencia y navegador antes de publicar un servicio real.
 
+## Demo en Render
+
+El repositorio incorpora un Blueprint de Render que prepara una demo pública de consulta y una base PostgreSQL separada. Consulta [la guía de despliegue](docs/deploy-render.md). No publiques el entorno de desarrollo con su usuario administrador.
+
 ## Documentación
 
 - [Escenario, reglas y roadmap](docs/escenario.md)
